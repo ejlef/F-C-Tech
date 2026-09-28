@@ -198,26 +198,6 @@
               <button
                 class="category"
                 type="button"
-                data-category="computer"
-                role="tab"
-                aria-selected="false"
-              >
-                💻 Computer
-              </button>
-
-              <button
-                class="category"
-                type="button"
-                data-category="software"
-                role="tab"
-                aria-selected="false"
-              >
-                🧩 Software
-              </button>
-
-              <button
-                class="category"
-                type="button"
                 data-category="repair"
                 role="tab"
                 aria-selected="false"
@@ -233,6 +213,26 @@
                 aria-selected="false"
               >
                 🔐 Unlock
+              </button>
+
+              <button
+                class="category"
+                type="button"
+                data-category="software"
+                role="tab"
+                aria-selected="false"
+              >
+                🧩 Software
+              </button>
+
+              <button
+                class="category"
+                type="button"
+                data-category="computer"
+                role="tab"
+                aria-selected="false"
+              >
+                💻 Computer
               </button>
             </div>
           </div>
@@ -382,114 +382,7 @@
 
       const FB_PAGE_ID = "61564956483389";
 
-      const services = [
-        {
-          id: 1,
-          name: "Phone Button Replacement",
-          category: "repair",
-          price: 50,
-          priceLabel: "per piece",
-          image:
-            "https://img.drz.lazcdn.com/static/pk/p/e8bcee5c300cf438f1e293496f304465.jpg_960x960q80.jpg_.webp",
-          description:
-            "Replacement service for selected Android power, volume, or home buttons.",
-        },
-        {
-          id: 2,
-          name: "Microsoft Office 2024 Installation & Activation — Lifetime Use",
-          category: "software",
-          price: 250,
-          priceLabel: "service",
-          image:
-            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTYZ40Kg-j4zIXehIt61EHWuvm-ha-GIT7JBYMXHLeiw&s=10",
-          description:
-            "Microsoft Office installation and activation. Non-genuine license; not officially licensed by Microsoft.",
-        },
-        {
-          id: 3,
-          name: "Microsoft Office 2021 Installation & Activation — Lifetime Use",
-          category: "software",
-          price: 200,
-          priceLabel: "service",
-          image:
-            "https://keytive.com/wp-content/uploads/2023/01/Office-2021-Professional-Plus-PC.png",
-          description:
-            "Microsoft Office installation and activation. Non-genuine license; not officially licensed by Microsoft.",
-        },
-        {
-          id: 4,
-          name: "Soon",
-          category: "phone",
-          price: 0,
-          priceLabel: "Soon",
-          image:
-            "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
-          description: "New phone services coming soon.",
-        },
-        {
-          id: 5,
-          name: "Computer Troubleshooting",
-          category: "computer",
-          price: 150,
-          priceLabel: "starting",
-          image:
-            "https://thumbs.dreamstime.com/b/computer-troubleshooting-services-flat-design-vector-illustration-computer-troubleshooting-services-flat-design-vector-142588324.jpg",
-          description:
-            "Basic computer troubleshooting, software problems, and system checks.",
-        },
-        {
-          id: 6,
-          name: "OPPO A3x Unlock",
-          category: "security",
-          price: 300,
-          priceLabel: "Per Unit",
-          image: "https://fdn2.gsmarena.com/vv/bigpic/oppo-a3x.jpg",
-          description:
-            "⚠️ All data will be erased. The device will be reset and restored to a fresh state.",
-        },
-        {
-          id: 7,
-          name: "Oppo A5s (AX5s) Unlock",
-          category: "security",
-          price: 250,
-          priceLabel: "Per Unit",
-          image: "https://fdn2.gsmarena.com/vv/bigpic/oppo-a5s-r.jpg",
-          description:
-            "⚠️ All data will be erased. The device will be reset and restored to a fresh state.",
-        },
-        {
-          id: 8,
-          name: "Android LCD Screen Replacement",
-          category: "repair",
-          price: 0,
-          priceLabel: "Price depends on model",
-          image:
-            "https://www.wawcase.com/wp-content/uploads/2020/06/What-To-Do-if-Your-Phone-LCD-Screen-is-Broken.jpg",
-          description:
-            "LCD screen replacement for Android phones. Price varies depending on the phone model and LCD type. Message us for availability and exact pricing.",
-        },
-        {
-          id: 9,
-          name: "Xiaomi Redmi 9C Unlock",
-          category: "security",
-          price: 250,
-          priceLabel: "Per Unit",
-          image: "https://fdn2.gsmarena.com/vv/bigpic/xiaomi-redmi-9c-.jpg",
-          description:
-            "⚠️ All data will be erased. The device will be reset and restored to a fresh state.",
-        },
-        {
-          id: 10,
-          name: "Realme C25Y (RMX3269) Unlock",
-          category: "security",
-          price: 300,
-          priceLabel: "Per Unit",
-          image: "https://fdn2.gsmarena.com/vv/bigpic/realme-c25y.jpg",
-          description:
-            "⚠️ All data will be erased. The device will be reset and restored to a fresh state.",
-        },
-      ];
-
+      let services = [];
       const serviceGrid = document.getElementById("serviceGrid");
       const searchInput = document.getElementById("searchInput");
       const clearSearch = document.getElementById("clearSearch");
@@ -745,8 +638,40 @@
         }
       });
 
+      async function loadServices() {
+        try {
+          const response = await fetch("./services.json", {
+            cache: "no-cache",
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              `Could not load services.json (${response.status})`,
+            );
+          }
+
+          const data = await response.json();
+
+          if (!Array.isArray(data)) {
+            throw new Error("services.json must contain an array of services.");
+          }
+
+          services = data;
+          renderServices();
+        } catch (error) {
+          console.error("Service loading error:", error);
+          serviceGrid.innerHTML = `
+            <div class="load-error" role="alert">
+              <h3>Unable to load services</h3>
+              <p>Check that services.json is in the same folder and run this website using a local or hosted web server.</p>
+            </div>
+          `;
+          serviceCount.textContent = "0";
+        }
+      }
+
       updateSearchButton();
-      renderServices();
+      loadServices();
     </script>
   </body>
 </html>
