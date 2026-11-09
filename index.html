@@ -20,6 +20,11 @@
     />
 
     <meta name="theme-color" content="#07090d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="F&C Tech | Services & Prices" />
+    <meta property="og:description" content="Phone repair, computer troubleshooting, software services, phone unlocking, and technology support." />
+    <meta property="og:url" content="https://www.facebook.com/profile.php?id=61564956483389" />
+    <meta name="twitter:card" content="summary" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -383,6 +388,8 @@
       const FB_PAGE_ID = "61564956483389";
 
       let services = [];
+;
+
       const serviceGrid = document.getElementById("serviceGrid");
       const searchInput = document.getElementById("searchInput");
       const clearSearch = document.getElementById("clearSearch");
@@ -402,12 +409,24 @@
           .replace(/'/g, "&#039;");
       }
 
-      function formatPrice(service) {
-        if (service.price > 0) {
+      function getPriceText(service) {
+        const hasRange =
+          Number.isFinite(service.priceMin) &&
+          Number.isFinite(service.priceMax);
+
+        if (hasRange) {
+          return `₱${service.priceMin.toLocaleString()}–₱${service.priceMax.toLocaleString()}`;
+        }
+
+        if (Number.isFinite(service.price) && service.price > 0) {
           return `₱${service.price.toLocaleString()}`;
         }
 
-        return escapeHTML(service.priceLabel);
+        return service.priceLabel || "Contact us for pricing";
+      }
+
+      function formatPrice(service) {
+        return escapeHTML(getPriceText(service));
       }
 
       function getCategoryName(category) {
@@ -423,10 +442,7 @@
       }
 
       function createMessengerMessage(service) {
-        const price =
-          service.price > 0
-            ? `₱${service.price.toLocaleString()}`
-            : service.priceLabel;
+        const price = getPriceText(service);
 
         return (
           `Hello F&C Tech!\n\n` +
@@ -503,7 +519,7 @@
 
             <div class="price">
 
-              <small>${escapeHTML(service.priceLabel)}</small>
+              <small>${escapeHTML(service.priceLabel || "Listed price")}</small>
 
               <strong>${formatPrice(service)}</strong>
 
@@ -556,7 +572,10 @@
             `${service.name} ` +
             `${service.description} ` +
             `${service.category} ` +
-            `${service.priceLabel}`
+            `${service.priceLabel} ` +
+            `${service.price ?? ""} ` +
+            `${service.priceMin ?? ""} ` +
+            `${service.priceMax ?? ""}`
           ).toLowerCase();
 
           return matchesCategory && searchable.includes(search);
@@ -640,14 +659,10 @@
 
       async function loadServices() {
         try {
-          const response = await fetch("./services.json", {
-            cache: "no-cache",
-          });
+          const response = await fetch("./services.json", { cache: "no-cache" });
 
           if (!response.ok) {
-            throw new Error(
-              `Could not load services.json (${response.status})`,
-            );
+            throw new Error(`Could not load services.json (${response.status})`);
           }
 
           const data = await response.json();
@@ -663,7 +678,7 @@
           serviceGrid.innerHTML = `
             <div class="load-error" role="alert">
               <h3>Unable to load services</h3>
-              <p>Check that services.json is in the same folder and run this website using a local or hosted web server.</p>
+              <p>Make sure services.json is in the same folder. Open the website through a local or hosted web server (not directly as a file).</p>
             </div>
           `;
           serviceCount.textContent = "0";
